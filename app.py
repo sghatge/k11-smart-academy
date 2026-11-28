@@ -9,7 +9,7 @@ for k,v in {"attempted":0,"correct":0,"history":[],"done":[]}.items():
 st.sidebar.markdown("### Learning mode")
 st.sidebar.info("Offline learning mode · no API key · no external AI calls")
 
-pages=["Dashboard","Syllabus Mapper","Study Guide","Offline Concept Tutor","Question Bank","Mock Examination","Client Role-play","Demo & Experiments","Glossary","My Progress"]
+pages=["Dashboard","APT Syllabus","Syllabus Mapper","Study Guide","Offline Concept Tutor","Question Bank","Mock Examination","Client Role-play","Demo & Experiments","Glossary","My Progress"]
 page=st.sidebar.radio("K11 Smart Academy",pages)
 ASSETS = Path(__file__).parent / "assets"
 def show_asset(filename, caption=None, width=None):
@@ -36,7 +36,7 @@ if page=="Dashboard":
         ("Mock Examination","module_mock_exam.png","Exam-style practice and review"),
         ("Client Role-play","module_client_roleplay.png","Trainer–client communication practice"),
         ("Demo & Experiments","module_demos.png","Interactive fitness-science activities"),
-        ("Syllabus Mapper","module_syllabus_mapper.png","Map official topics and identify gaps"),
+        ("APT Syllabus","module_syllabus_mapper.png","Official APT sections, topics and source notes"),
         ("Progress Tracker","module_progress.png","Review learning progress"),
         ("Glossary","module_glossary.png","Fitness-science terminology"),
     ]
@@ -46,13 +46,13 @@ if page=="Dashboard":
             show_asset(asset)
             st.markdown(f"**{title}**")
             st.caption(desc)
-    st.info("510 practice items, 8 client scenarios, mock exams, answer explanations, bespoke chapter and concept artwork, and interactive experiments. Runs fully offline with no API key.")
+    st.info("APT syllabus reference with eight sections, 510 independent practice items, 8 client scenarios, mock exams, answer explanations, chapter artwork and interactive experiments. Runs fully offline with no API key.")
 
 elif page=="Syllabus Mapper":
     st.title("🗂️ K11 Syllabus Alignment & Study Planner")
     show_asset("module_syllabus_mapper.png", "Bespoke syllabus-mapping module artwork")
     st.write("Upload your official course syllabus or module outline. This tool extracts topics, compares them with the current learning bank, and creates a draft revision map.")
-    st.warning("No official K11 syllabus has been supplied yet. Until you upload one, this is a mapping framework—not a claim that the practice bank matches K11's actual curriculum.")
+    st.warning("The repository now includes an APT syllabus reference based on K11 official sources. Keyword matches remain suggestions and require faculty validation.")
     uploaded=st.file_uploader("Upload official syllabus (PDF, DOCX or TXT)",type=["pdf","docx","txt"])
     syllabus_text=""
     if uploaded:
@@ -148,6 +148,31 @@ elif page=="Syllabus Mapper":
         5. Use the approved map to prioritise study and mock-exam coverage.
         """)
         st.info("Upload the actual K11 syllabus to complete the alignment accurately. Do not use the generic question bank as an official exam blueprint.")
+
+elif page=="APT Syllabus":
+    st.title("🎓 K11 Advanced Personal Trainer (APT) — Official Syllabus")
+    st.caption("Source-attributed study reference · independent learning prototype · faculty validation required")
+    st.markdown("**Course structure:** 45 theory sessions × 3 hours = **132 theory hours**. Practical delivery differs by source: the December 2025 prospectus states **25 × 2.5 hours (62.5 hours; 194.5 total)**, while K11's current APT course page states **28 × 2.5 hours (70 hours; 202 total)**. Confirm the applicable batch schedule with K11.")
+    st.warning("Syllabus headings below are transcribed from K11 APT sources. Study explanations, diagrams and practice questions elsewhere in this app are independently authored and are not official K11 teaching material or exam questions.")
+    sections = [
+        ("I. Introductory Sessions","15 sessions","chapter_exercise_science.png",["Rules & Regulations","Introduction to Fitness","Body Composition","Resistance Profile","Exercise Selection Criteria","Workload & Intensity","Stretching"]),
+        ("II. Pure Sciences","8 sessions","chapter_anatomy_biomechanics.png",["Musculoskeletal Anatomy","Exercise Physiology","Kinesiology","Unit Test 1"]),
+        ("III. Body Part Lectures & Demonstrations","11 sessions","chapter_training_coaching.png",["Back & Demo Workout — Latissimus Dorsi, Trapezius, Erector Spinae","Legs & Demo Workout — Quadriceps, Gluteal group, Hamstrings & Calves","Chest Shoulder & Demo Workout — Pectoralis major, Deltoid group, Rotator Cuff group","Abdominal Group & Demo Workout — Rectus Abdominis, Internal & External Oblique, Transversus Abdominis, Multifidus & Quadratus Lumborum","Arms Group & Demo Workout — Biceps Brachii, Triceps Brachii, Brachialis, Brachioradialis, Wrist Extensors & Flexors","Unit Test 2"]),
+        ("IV. Cardio","2 sessions","concept_cardio_oxygen.png",["Cardio Regulations"]),
+        ("V. Fitness Testing & Scheduling","4 sessions","chapter_training_coaching.png",["Fitness Testing","Scheduling","Unit Test 3","Understanding Assessment Criteria 1"]),
+        ("VI. Ancillary Sessions","3 sessions","chapter_nutrition.png",["Basic Nutrition","Supplementation","Understanding Special Populations & Professional Boundaries"]),
+        ("VII. Emergency Life-Saving Techniques","1 session","concept_professional_safety.png",["Trauma Response Session"]),
+        ("VIII. Career-Building Session","1 session","chapter_professional_practice.png",["Principal’s Address on Professional Ethics and Personality Development"])
+    ]
+    for name,count,img,topics in sections:
+        with st.expander(f"{name} · {count}"):
+            show_asset(img)
+            for topic in topics: st.markdown(f"- {topic}")
+            st.caption("Syllabus heading/topic only. Detailed lesson content and practical execution must be validated against current K11 faculty material.")
+    st.subheader("Assessment and certification (prospectus)")
+    st.markdown("- Theory Examination\n- Practical Viva (Exercise Execution)\n- NSQF Level-4 (Fitness Trainer) Examination by SPEFL-SC\n- Certifications listed: K11 Advanced Personal Trainer Certificate; NSQF Level-4 Fitness Trainer Certificate from SPEFL-SC; Trauma Response Certificate from Australian Lifesaving Academy.")
+    st.info("Source discrepancy: K11’s December 2025 prospectus lists 25 practical sessions; its current APT webpage lists 28. The app intentionally displays both figures rather than silently choosing one.")
+    st.markdown("[K11 December 2025 prospectus](https://www.keleven.com/wp-content/uploads/2025/12/K11-School-of-Fitness-Sciences-Prospectus-2.pdf) · [K11 APT course page](https://www.keleven.com/advanced-personal-trainer/)")
 
 elif page=="Study Guide":
     st.title("📘 Interactive Fitness Science Study Guide")
