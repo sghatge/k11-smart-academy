@@ -1,12 +1,12 @@
 # K11 Smart Academy — Student Curriculum & Teaching Guide
 
-**Document status:** Independent educational prototype; draft curriculum for faculty review  
+**Document status:** APT-aligned independent educational companion; faculty review required  
 **Audience:** Entry-level fitness-science learners and students preparing for supervised practical learning  
 **Delivery model:** Self-paced digital study, classroom discussion, supervised practical observation and formative assessment  
 **Technology:** Local Streamlit application; no API key, external AI service or learner account required
 
 > **Important scope statement**  
-> This guide is an original learning framework for the K11 Smart Academy prototype. It is **not an official K11 School of Fitness Sciences syllabus**, does not claim alignment with any current K11 qualification or examination blueprint, and must not be represented as approved K11 teaching material. Upload the current authorised syllabus and have qualified K11 faculty map, correct and approve every topic, learning outcome and assessment before formal academic use.
+> **APT curriculum baseline:** This guide now uses K11's public Advanced Personal Trainer (APT) syllabus as its course structure reference. The eight official section headings and listed topics are transcribed in the APT reference linked below. The five learning modules retained in this guide are supporting independent study content; they are not a replacement for every APT lesson or a claim of full syllabus coverage. This is not official K11 teaching material, and faculty validation is required before formal academic use.
 
 ## 1. Programme purpose
 
@@ -24,7 +24,7 @@ By the end of this prototype curriculum, a learner should be able to:
 6. Interpret simple exercise observations and educational calculations while recognising their limitations.
 7. Use feedback, self-assessment and knowledge checks to identify topics requiring further study.
 
-## 2. Curriculum map
+## 2. APT syllabus structure and source\n\nThe active course baseline is K11 Advanced Personal Trainer (APT), not CPT. The public K11 prospectus and current APT webpage differ on practical-session count: the December 2025 prospectus lists 25 practical sessions; the current APT webpage lists 28. Confirm the applicable batch timetable with K11.\n\nThe eight APT sections are: (I) Introductory Sessions; (II) Pure Sciences; (III) Body Part Lectures & Demonstrations; (IV) Cardio; (V) Fitness Testing & Scheduling; (VI) Ancillary Sessions; (VII) Emergency Life-Saving Techniques; and (VIII) Career-Building Session.\n\n- Full source-attributed topics: [OFFICIAL_K11_APT_SYLLABUS.md](OFFICIAL_K11_APT_SYLLABUS.md)\n- Existing app-to-APT topic and image mapping: [APT_CURRICULUM_MAPPING.md](APT_CURRICULUM_MAPPING.md)\n- Official prospectus: https://www.keleven.com/wp-content/uploads/2025/12/K11-School-of-Fitness-Sciences-Prospectus-2.pdf\n- Official APT page: https://www.keleven.com/advanced-personal-trainer/\n\n## 3. Supporting study modules\n\nThe five modules below are retained as supporting independent learning content. They do not replace the eight-section APT syllabus.\n\n
 
 | Module | Core topics | Applied learning | Evidence of learning |
 |---|---|---|---|
@@ -34,7 +34,7 @@ By the end of this prototype curriculum, a learner should be able to:
 | 4. Nutrition | Macronutrients; micronutrients; energy balance; fibre; hydration | Compare food-label information and explain basic terminology | Short-answer explanation; topic MCQs |
 | 5. Professional Practice | Consent; confidentiality; scope of practice; referral; escalation | Respond to a client concern using safe professional boundaries | Role-play; rubric; scenario-based questions |
 
-## 3. Module teaching plans
+## 4. Module teaching plans
 
 ### Module 1 — Exercise Science
 
@@ -131,7 +131,7 @@ By the end of this prototype curriculum, a learner should be able to:
 
 **Reflection prompt:** What would you do if a client asks for advice that is beyond your training or authority?
 
-## 4. Suggested 5-week study schedule
+## 5. Suggested 5-week supporting study schedule
 
 This is a suggested self-study sequence, not an official course duration or contact-hour specification.
 
@@ -143,7 +143,7 @@ This is a suggested self-study sequence, not an official course duration or cont
 | 4 | Nutrition | Read Module 4; compare two food labels; review scope boundaries | Complete a short label interpretation |
 | 5 | Professional Practice & Review | Read Module 5; complete role-play; take a mixed mock examination | Identify strengths and priority revision topics |
 
-## 5. Recommended lesson structure
+## 6. Recommended lesson structure
 
 A suggested 45–60 minute independent study session:
 
@@ -153,7 +153,7 @@ A suggested 45–60 minute independent study session:
 - 10–15 minutes — complete a practical scenario or interactive demonstration.
 - 5–10 minutes — complete MCQs, review explanations and record a revision action.
 
-## 6. Assessment and progression framework
+## 7. Assessment and progression framework
 
 The app provides formative practice only. Suggested use:
 
@@ -170,7 +170,7 @@ Suggested personal study bands (not official pass marks):
 
 A score in this prototype must not be treated as a qualification result or evidence of practical competence. Practical competence requires appropriate observation and assessment by qualified educators.
 
-## 7. Visual learning asset register
+## 8. Visual learning asset register
 
 The application includes bespoke chapter illustrations and concept-specific images. The visual assets are learning aids, not anatomical references or clinical diagrams.
 
@@ -184,7 +184,7 @@ The application includes bespoke chapter illustrations and concept-specific imag
 
 Additional module artwork supports the dashboard, study guide, question bank, mock examination, role-play, glossary, progress tracker and interactive demonstrations.
 
-## 8. Faculty validation checklist
+## 9. Faculty validation checklist
 
 Before using this prototype with students as formal course material, faculty should:
 
@@ -197,17 +197,17 @@ Before using this prototype with students as formal course material, faculty sho
 - Approve assessment weighting, pass criteria and practical competency requirements separately.
 - Record reviewer name, role, review date, version and approval status.
 
-## 9. Limitations and learner safety
+## 10. Limitations and learner safety
 
 - The app is an independent educational prototype and is not affiliated with or endorsed by K11.
-- No official K11 syllabus has been provided; curriculum alignment is therefore unverified.
+- The public APT syllabus headings are source-referenced, but lesson-level alignment and assessment coverage remain subject to faculty validation.
 - Question-bank items are practice questions, not official examination questions.
 - Images are illustrative teaching aids and should not be used for diagnosis or clinical decision-making.
 - BMI, estimated 1RM and age-based heart-rate calculations are simplified educational demonstrations, not personalised health or training prescriptions.
 - Nutrition content is introductory literacy, not clinical nutrition advice.
 - Learners should follow faculty instruction, facility procedures and qualified professional guidance.
 
-## 10. Version control
+## 11. Version control
 
 | Version | Status | Change |
 |---|---|---|
