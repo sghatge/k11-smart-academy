@@ -210,7 +210,6 @@ elif page=="APT Syllabus":
             st.caption("Syllabus heading/topic only. Detailed lesson content and practical execution must be validated against current K11 faculty material.")
     st.subheader("Assessment and certification (prospectus)")
     st.markdown("- Theory Examination\n- Practical Viva (Exercise Execution)\n- NSQF Level-4 (Fitness Trainer) Examination by SPEFL-SC\n- Certifications listed: K11 Advanced Personal Trainer Certificate; NSQF Level-4 Fitness Trainer Certificate from SPEFL-SC; Trauma Response Certificate from Australian Lifesaving Academy.")
-    st.info("Source discrepancy: K11’s December 2025 prospectus lists 25 practical sessions; its current APT webpage lists 28. The app intentionally displays both figures rather than silently choosing one.")
     st.markdown("[K11 December 2025 prospectus](https://www.keleven.com/wp-content/uploads/2025/12/K11-School-of-Fitness-Sciences-Prospectus-2.pdf) · [K11 APT course page](https://www.keleven.com/advanced-personal-trainer/)")
 
 elif page=="Study Guide":
