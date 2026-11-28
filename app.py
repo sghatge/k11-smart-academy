@@ -21,10 +21,10 @@ def get_gemini_key():
 def get_gemini_model():
     """Allow model override through Streamlit Secrets; default to Gemini 2.5 Flash."""
     try:
-        model = st.secrets.get("GEMINI_MODEL", "gemini-2.5-flash")
+        model = st.secrets.get("GEMINI_MODEL", "gemini-3.8-flash")
     except Exception:
-        model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    return str(model).strip() or "gemini-2.5-flash"
+        model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+    return str(model).strip() or "gemini-3.8-flash"
 
 def gemini_error_details(exc):
     """Show actionable Google API diagnostics while redacting API-key-like strings."""
