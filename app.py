@@ -7,34 +7,13 @@ st.markdown("""<style>.main .block-container{max-width:1180px;padding-top:1.4rem
 for k,v in {"attempted":0,"correct":0,"history":[],"done":[]}.items():
     if k not in st.session_state: st.session_state[k]=v
 def get_gemini_key():
-    """Read Gemini Developer API key from Streamlit Secrets first, then environment."""
-    key = ""
-    try:
-        key = st.secrets.get("GEMINI_API_KEY", "")
-    except Exception:
-        key = ""
+    key = os.getenv("GEMINI_API_KEY", "")
     if not key:
-        key = os.getenv("GEMINI_API_KEY", "")
-    # Strip accidental whitespace and literal wrapping quotes; never display the key.
-    return str(key).strip().strip('"').strip("'").strip()
-
-def get_gemini_model():
-    """Allow model override through Streamlit Secrets; default to Gemini 2.5 Flash."""
-    try:
-        model = st.secrets.get("GEMINI_MODEL", "gemini-3.8-flash")
-    except Exception:
-        model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-    return str(model).strip() or "gemini-3.8-flash"
-
-def gemini_error_details(exc):
-    """Show actionable Google API diagnostics while redacting API-key-like strings."""
-    code = getattr(exc, "code", None)
-    message = getattr(exc, "message", None) or str(exc)
-    message = re.sub(r"(?i)(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_-]{20,})", "[REDACTED_API_KEY]", str(message))
-    message = message[:1200]
-    if code:
-        return f"HTTP/API code: {code}\nGoogle response: {message}"
-    return f"Exception: {type(exc).__name__}\nDetails: {message}"
+        try:
+            key = st.secrets.get("GEMINI_API_KEY", "")
+        except Exception:
+            key = ""
+    return key
 
 api_key = get_gemini_key()
 st.sidebar.markdown("### Learning mode")
@@ -52,24 +31,20 @@ if mode == "AI Mode" and api_key:
         try:
             from google import genai
             check_client = genai.Client(api_key=api_key)
-            check_response = check_client.models.generate_content(
-                model=get_gemini_model(),
+            check_client.models.generate_content(
+                model="gemini-2.5-flash",
                 contents="Reply with exactly: K11 GEMINI CONNECTION OK"
             )
-            if not getattr(check_response, "text", None):
-                raise RuntimeError("Google returned an empty response. Check model availability and response settings.")
             st.session_state.gemini_verified = True
-            st.session_state.gemini_error = ""
         except Exception as exc:
             st.session_state.gemini_verified = False
-            st.session_state.gemini_error = gemini_error_details(exc)
+            st.session_state.gemini_error = type(exc).__name__
     if st.session_state.gemini_verified is True:
         st.sidebar.success("Gemini API verified")
     elif st.session_state.gemini_verified is False:
         st.sidebar.error("Gemini verification failed")
-        with st.sidebar.expander("View diagnostic details", expanded=True):
-            st.code(st.session_state.get("gemini_error", "No diagnostic details returned."))
-            st.caption("The API key is never displayed. Redact credentials before sharing logs.")
+        st.sidebar.caption("Check the key, model access, API status and usage limits.")
+        st.sidebar.caption("Error type: " + st.session_state.get("gemini_error", "Unknown"))
     else:
         st.sidebar.warning("Key detected — not yet verified")
 elif mode == "AI Mode":
@@ -77,7 +52,6 @@ elif mode == "AI Mode":
     st.sidebar.caption("Add GEMINI_API_KEY under Streamlit App Settings → Secrets.")
 else:
     st.sidebar.info("Free Mode — no API key needed")
-
 pages=["Dashboard","Syllabus Mapper","Study Guide","AI Tutor","Question Bank","Mock Examination","Client Role-play","Demo & Experiments","Glossary","My Progress"]
 page=st.sidebar.radio("K11 Smart Academy",pages)
 ASSETS = Path(__file__).parent / "assets"
@@ -95,13 +69,8 @@ def ai(prompt):
         return None
     try:
         from google import genai
-        response = genai.Client(api_key=key).models.generate_content(
-            model=get_gemini_model(),
-            contents="You are a careful fitness-science study tutor. Explain with examples. Never diagnose or prescribe clinical treatment. Encourage faculty validation and qualified referral where needed.\n" + prompt,
-        )
-        return response.text or "Gemini returned an empty response. Try a shorter question or check model availability."
-    except Exception as exc:
-        return "Gemini request failed.\n\n" + gemini_error_details(exc)
+        return genai.Client(api_key=key).models.generate_content(model="gemini-2.5-flash",contents="You are a careful fitness-science study tutor. Explain with examples. Never diagnose or prescribe clinical treatment. Encourage faculty validation and qualified referral where needed.\n"+prompt).text
+    except Exception as e:return f"AI unavailable: {type(e).__name__}"
 def record(q,ans):
     st.session_state.attempted+=1
     ok=ans==q["answer"]
@@ -234,19 +203,77 @@ elif page=="Syllabus Mapper":
         st.info("Upload the actual K11 syllabus to complete the alignment accurately. Do not use the generic question bank as an official exam blueprint.")
 
 elif page=="Study Guide":
-    st.title("📘 Study Guide")
-    show_asset("module_study_guide.png", "Bespoke Study Guide module artwork")
-    show_asset("study_guide_desk.png", "Your visual study workspace")
-    topics={"Exercise science":["Acute response vs chronic adaptation","Specificity","Progressive overload","Recovery","FITT and training variables"],"Anatomy & biomechanics":["Planes of movement","Joint actions","Concentric, eccentric and isometric actions","Major muscle groups","Movement analysis"],"Training & coaching":["Warm-up","Regression and progression","Coaching cue sequence","Observation and feedback","Client-centred communication"],"Nutrition":["Macronutrients and micronutrients","Energy balance","Food-label reading","Hydration and fibre","Scope and referral"],"Professional practice":["Consent and confidentiality","Scope of practice","Referral and escalation","Client communication","Safety-first decision making"]}
-    for k,items in topics.items():
-        with st.expander(k,expanded=k=="Exercise science"):
-            for x in items:st.markdown("- "+x)
-    show_asset("squat_biomechanics_infographic.png", "Visual example: squat mechanics and coaching cues")
-    st.subheader("Worked example: biceps curl")
-    st.write("Lifting: elbow flexion; elbow flexors shorten while producing force (concentric action). Lowering: elbow flexors can control the descent while lengthening (eccentric action). Coach a stable position, controlled movement and suitable load.")
-    st.subheader("Scenario: new trainee wants rapid results")
-    st.write("Clarify the goal and experience, follow screening processes, explain gradual progression and recovery, and agree a realistic supervised starting point.")
-    st.warning("Use official K11 course materials and faculty notes as the authority for examinable terminology.")
+    st.title("📘 Interactive Fitness Science Study Guide")
+    st.write("Explore each chapter with dedicated artwork, key concepts, practical application and a quick knowledge check.")
+    chapters = [
+        {"name":"Exercise Science","image":"chapter_exercise_science.png","intro":"Understand how the body responds to one session and adapts across repeated training.","concepts":[("Acute response","A short-term change during or immediately after one exercise session."),("Chronic adaptation","A longer-term change that develops through repeated training and adequate recovery."),("Specificity","Adaptation reflects the demands practised."),("Progressive overload","A planned increase in training demand as readiness allows."),("Recovery","The process and conditions that support restoration and adaptation after training.")],"scenario":"A learner's heart rate rises during a brisk walk. This is an acute response. If repeated training makes the same walk feel easier over several weeks, that may reflect chronic adaptation."},
+        {"name":"Anatomy & Biomechanics","image":"chapter_anatomy_biomechanics.png","intro":"Connect anatomical structures, joint actions, movement planes and muscle actions to exercise technique.","concepts":[("Sagittal plane","Divides the body into left and right portions; many flexion and extension movements occur here."),("Frontal plane","Divides the body into front and back portions."),("Transverse plane","Divides the body into upper and lower portions."),("Concentric action","A muscle shortens while producing force."),("Eccentric action","A muscle lengthens while producing force.")],"scenario":"During a controlled squat, observe the hip, knee and ankle actions from a safe viewing angle. Describe what you see before offering one clear coaching cue."},
+        {"name":"Training & Coaching","image":"chapter_training_coaching.png","intro":"Apply training principles and communication skills to practical coaching decisions.","concepts":[("FITT","Frequency, Intensity, Time and Type."),("Warm-up","Preparation for the demands of a training session."),("Regression","A modification that makes a task more accessible."),("Progression","A planned increase in challenge as readiness allows."),("Adherence","Consistency in following an agreed programme.")],"scenario":"A learner cannot yet complete a controlled floor push-up. Offer an accessible regression, coach quality repetitions and progress only when the learner is ready."},
+        {"name":"Nutrition","image":"chapter_nutrition.png","intro":"Build foundational nutrition literacy while respecting professional boundaries and referral requirements.","concepts":[("Macronutrients","Protein, carbohydrate and fat are required in relatively large amounts."),("Micronutrients","Vitamins and minerals are needed in relatively small amounts."),("Energy balance","The relationship between energy intake and expenditure over time."),("Dietary fibre","Carbohydrate that is not fully digested and supports digestive health."),("Hydration","Maintaining adequate body-fluid balance.")],"scenario":"When comparing two food labels, check serving sizes and compare relevant values such as fibre, sugars and sodium. Avoid universal claims or individualised clinical diet prescriptions."},
+        {"name":"Professional Practice","image":"chapter_professional_practice.png","intro":"Practise safe, ethical and client-centred conduct within your competence and role.","concepts":[("Consent","Explain the activity and obtain appropriate agreement before proceeding."),("Confidentiality","Protect private client information and share it only appropriately."),("Scope of practice","Work within your competence, qualification and permitted activity."),("Referral","Direct a person to an appropriately qualified professional."),("Escalation","Follow the appropriate procedure to raise a safety concern or seek qualified help.")],"scenario":"If a client reports sharp pain, stop the activity, do not diagnose, follow facility escalation procedures and recommend appropriate qualified assessment."}
+    ]
+    for idx, ch in enumerate(chapters):
+        with st.container(border=True):
+            st.subheader(f"Chapter {idx+1} · {ch['name']}")
+            st.image(str(ASSETS / ch["image"]), use_container_width=True)
+            st.write(ch["intro"])
+            concept_visuals = {
+                "Acute response":"concept_cardio_oxygen.jpg", "Chronic adaptation":"concept_training_adaptation.jpg",
+                "Specificity":"concept_training_adaptation.jpg", "Progressive overload":"concept_progressive_overload.jpg", "Recovery":"concept_training_adaptation.jpg",
+                "Sagittal plane":"concept_movement_planes.jpg", "Frontal plane":"concept_movement_planes.jpg", "Transverse plane":"concept_movement_planes.jpg",
+                "Concentric action":"concept_muscle_actions.jpg", "Eccentric action":"concept_muscle_actions.jpg",
+                "FITT":"concept_progressive_overload.jpg", "Warm-up":"concept_coaching_feedback.jpg", "Regression":"concept_coaching_feedback.jpg",
+                "Progression":"concept_progressive_overload.jpg", "Adherence":"concept_coaching_feedback.jpg",
+                "Macronutrients":"concept_nutrition_energy.jpg", "Micronutrients":"concept_nutrition_energy.jpg", "Energy balance":"concept_nutrition_energy.jpg",
+                "Dietary fibre":"concept_nutrition_energy.jpg", "Hydration":"concept_nutrition_energy.jpg",
+                "Consent":"concept_professional_safety.jpg", "Confidentiality":"concept_professional_safety.jpg", "Scope of practice":"concept_professional_safety.jpg",
+                "Referral":"concept_professional_safety.jpg", "Escalation":"concept_professional_safety.jpg"
+            }
+            with st.expander("📖 Learn the key concepts", expanded=(idx==0)):
+                for term, definition in ch["concepts"]:
+                    with st.container(border=True):
+                        image_name = concept_visuals.get(term)
+                        visual_col, text_col = st.columns([1, 2])
+                        with visual_col:
+                            if image_name and (ASSETS / image_name).exists():
+                                st.image(str(ASSETS / image_name), caption=term, use_container_width=True)
+                        with text_col:
+                            st.markdown(f"**{term}**")
+                            st.write(definition)
+                            st.caption("Study cue: explain the concept in your own words, then connect it to a safe, observable gym example.")
+            with st.expander("🏋️ Apply it: practical scenario"):
+                st.write(ch["scenario"])
+                st.caption("Think about the principle, the evidence you can observe, and the safest next step.")
+            bank = [q for q in QUESTIONS if q["domain"] == ch["name"]]
+            if bank:
+                q = bank[(idx * 7) % len(bank)]
+                qkey = f"chapter_quiz_{idx}"
+                st.markdown("**⚡ Quick knowledge check**")
+                st.write(q["question"])
+                answer = st.radio("Choose one answer", q["options"], key=f"{qkey}_answer", index=None, label_visibility="collapsed")
+                if st.button("Check my answer", key=f"{qkey}_check"):
+                    if answer is None:
+                        st.warning("Choose an answer first.")
+                    elif answer == q["options"][q["answer"]]:
+                        st.session_state[f"{qkey}_result"] = True
+                    else:
+                        st.session_state[f"{qkey}_result"] = False
+                    st.session_state[f"{qkey}_shown"] = True
+                if st.session_state.get(f"{qkey}_shown"):
+                    if st.session_state.get(f"{qkey}_result"):
+                        st.success("Correct — well done!")
+                    else:
+                        st.error("Not quite. Review the explanation below and try another question in the Question Bank.")
+                    st.info(q["explanation"])
+    st.divider()
+    st.subheader("🃏 Revision flashcards")
+    flash_terms = [x for x in GLOSSARY if x[0] in {t for c in chapters for t,d in c["concepts"]}]
+    if flash_terms:
+        term, definition = st.selectbox("Choose a term", flash_terms, format_func=lambda x:x[0], key="study_flashcard")
+        if st.toggle("Reveal definition", key="study_flashcard_reveal"):
+            st.success(definition)
+    st.warning("Use official K11 course materials and faculty notes as the authority for examinable terminology. This independent learning prototype is not official K11 software.")
+
 elif page=="AI Tutor":
     st.title("🤖 AI Fitness Science Tutor")
     show_asset("module_ai_tutor.png", "Bespoke AI Tutor module artwork")
