@@ -88,105 +88,114 @@ if page=="Dashboard":
     st.info("APT syllabus reference with eight sections, 510 independent practice items, 8 client scenarios, mock exams, answer explanations, chapter artwork and interactive experiments. Runs fully offline with no API key.")
 
 elif page=="Syllabus Mapper":
-    st.title("🗂️ K11 Syllabus Alignment & Study Planner")
-    show_asset("module_syllabus_mapper.png", "Bespoke syllabus-mapping module artwork")
-    st.write("Upload your official course syllabus or module outline. This tool extracts topics, compares them with the current learning bank, and creates a draft revision map.")
-    st.warning("The repository now includes an APT syllabus reference based on K11 official sources. Keyword matches remain suggestions and require faculty validation.")
-    uploaded=st.file_uploader("Upload official syllabus (PDF, DOCX or TXT)",type=["pdf","docx","txt"])
-    syllabus_text=""
-    if uploaded:
-        suffix=uploaded.name.rsplit(".",1)[-1].lower()
-        try:
-            raw=uploaded.getvalue()
-            if suffix=="txt":
-                syllabus_text=raw.decode("utf-8",errors="ignore")
-            elif suffix=="pdf":
-                try:
-                    from pypdf import PdfReader
-                    reader=PdfReader(io.BytesIO(raw))
-                    syllabus_text="\n".join(page.extract_text() or "" for page in reader.pages)
-                except Exception as ex:
-                    st.error("Could not extract PDF text. Try a text-based PDF or upload a DOCX/TXT version.")
-            elif suffix=="docx":
-                try:
-                    from docx import Document
-                    doc=Document(io.BytesIO(raw))
-                    syllabus_text="\n".join(p.text for p in doc.paragraphs)
-                    for table in doc.tables:
-                        for row in table.rows:
-                            syllabus_text+="\n"+" | ".join(cell.text for cell in row.cells)
-                except Exception:
-                    st.error("Could not read this DOCX. Try saving the syllabus as PDF or TXT.")
-        except Exception:
-            st.error("The file could not be read.")
-    if syllabus_text.strip():
-        st.success(f"Extracted approximately {len(syllabus_text.split())} words from {uploaded.name}.")
-        with st.expander("Preview extracted syllabus text"):
-            st.text(syllabus_text[:12000])
-        # Detect likely syllabus headings and lines. Preserve meaningful text, remove noise.
-        lines=[re.sub(r"\s+"," ",x).strip(" •\t-") for x in syllabus_text.splitlines()]
-        candidates=[]
-        for line in lines:
-            if 4 <= len(line) <= 120 and len(line.split()) <= 16:
-                cleaned=re.sub(r"^\d+(\.\d+)*[\s.)-]+","",line).strip()
-                if cleaned and cleaned.lower() not in {"contents","learning outcomes","course overview","page"}:
-                    candidates.append(cleaned)
-        # De-duplicate while preserving order.
-        seen=set(); topics=[]
-        for x in candidates:
-            key=x.lower()
-            if key not in seen:
-                seen.add(key); topics.append(x)
-        st.subheader("Detected syllabus topics")
-        if not topics:
-            st.info("No clear headings detected. Use the manual topic box below to add module headings.")
-        manual=st.text_area("Edit or add syllabus topics (one topic per line)",value="\n".join(topics[:100]),height=220)
-        chosen=[x.strip() for x in manual.splitlines() if x.strip()]
-        if chosen:
-            bank_terms=[(q["term"],q["domain"],q["level"]) for q in QUESTIONS]
-            rows=[]
-            for topic in chosen:
-                words=set(re.findall(r"[a-zA-Z]{4,}",topic.lower()))
-                scored=[]
-                for term,domain,level in bank_terms:
-                    term_words=set(re.findall(r"[a-zA-Z]{4,}",term.lower()))
-                    overlap=len(words & term_words)
-                    if overlap:
-                        scored.append((overlap,term,domain,level))
-                scored.sort(reverse=True)
-                unique=[]
-                for item in scored:
-                    if item[1] not in [u[1] for u in unique]:
-                        unique.append(item)
-                if unique:
-                    rows.append((topic,"Potential match",", ".join(x[1] for x in unique[:4]),unique[0][2]))
+    st.title("🗂️ K11 Syllabus Coverage & Study Planner")
+    st.caption("Preloaded K11 APT syllabus · independent learning content · faculty review required")
+    show_asset("module_syllabus_mapper.png", "Syllabus coverage and study planning")
+
+    # Use the APT syllabus already maintained in this application. Do not ask
+    # learners to upload the same official syllabus again.
+    sections = [
+        ("I. Introductory Sessions", ["Rules & Regulations", "Introduction to Fitness", "Body Composition", "Resistance Profile", "Exercise Selection Criteria", "Workload & Intensity", "Stretching"]),
+        ("II. Pure Sciences", ["Musculoskeletal Anatomy", "Exercise Physiology", "Kinesiology", "Unit Test 1"]),
+        ("III. Body Part Lectures & Demonstrations", ["Back & Demo Workout", "Legs & Demo Workout", "Chest Shoulder & Demo Workout", "Abdominal Group & Demo Workout", "Arms Group & Demo Workout", "Unit Test 2"]),
+        ("IV. Cardio", ["Cardio Regulations"]),
+        ("V. Fitness Testing & Scheduling", ["Fitness Testing", "Scheduling", "Unit Test 3", "Understanding Assessment Criteria 1"]),
+        ("VI. Ancillary Sessions", ["Basic Nutrition", "Supplementation", "Understanding Special Populations & Professional Boundaries"]),
+        ("VII. Emergency Life-Saving Techniques", ["Trauma Response Session"]),
+        ("VIII. Career-Building Session", ["Principal’s Address on Professional Ethics and Personality Development"]),
+    ]
+    st.info("The K11 APT syllabus is preloaded. No additional syllabus upload is required. This page compares syllabus headings with the independent study and question-bank content already in the academy.")
+
+    bank_terms = [(q.get("term", ""), q.get("domain", ""), q.get("level", "")) for q in QUESTIONS]
+    rows = []
+    for section_name, topics in sections:
+        for topic in topics:
+            topic_words = set(re.findall(r"[a-zA-Z]{4,}", topic.lower()))
+            matches = []
+            for term, domain, level in bank_terms:
+                term_words = set(re.findall(r"[a-zA-Z]{4,}", str(term).lower()))
+                overlap = len(topic_words & term_words)
+                if overlap:
+                    matches.append((overlap, str(term), str(domain), str(level)))
+            matches.sort(key=lambda item: (item[0], item[1]), reverse=True)
+            # Keep a compact set of distinct candidate matches for learner review.
+            unique = []
+            seen_terms = set()
+            for item in matches:
+                if item[1].lower() not in seen_terms:
+                    seen_terms.add(item[1].lower())
+                    unique.append(item)
+                if len(unique) == 4:
+                    break
+            if unique:
+                status = "Potential match"
+                match_text = ", ".join(item[1] for item in unique)
+                domain = unique[0][2]
+            else:
+                status = "Needs content review"
+                match_text = "No direct keyword match in the current question bank"
+                domain = "Unmapped"
+            rows.append((section_name, topic, status, match_text, domain))
+
+    total = len(rows)
+    covered = sum(1 for row in rows if row[2] == "Potential match")
+    gaps = total - covered
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Syllabus topics", total)
+    c2.metric("Potential question-bank matches", covered)
+    c3.metric("Topics needing review", gaps)
+    st.caption("These are keyword-based candidate matches, not proof of full learning-outcome coverage. Faculty validation is required; a topic with no match may still be covered in a chapter explanation or practical demonstration.")
+
+    selected_section = st.selectbox("Filter by APT section", ["All sections"] + [section[0] for section in sections])
+    visible = [row for row in rows if selected_section == "All sections" or row[0] == selected_section]
+    for section_name, topic, status, match_text, domain in visible:
+        with st.container(border=True):
+            left, right = st.columns([3, 1])
+            with left:
+                st.markdown(f"**{topic}**")
+                st.caption(f"{section_name} · {domain}")
+                st.write(match_text)
+            with right:
+                if status == "Potential match":
+                    st.success(status)
                 else:
-                    rows.append((topic,"Faculty review needed","No direct keyword match","Unmapped"))
-            st.subheader("Draft syllabus-to-content map")
-            st.caption("Keyword matches are suggestions only. Similar terminology, learning outcomes and practical competencies require faculty review.")
-            for topic,status,matches,domain in rows:
-                with st.container(border=True):
-                    st.markdown(f"**{topic}**")
-                    st.caption(f"{status} · {domain}")
-                    st.write(matches)
-            out=io.StringIO()
-            writer=csv.writer(out)
-            writer.writerow(["Syllabus topic","Mapping status","Potential question-bank matches","Suggested domain","Faculty validation"])
-            for topic,status,matches,domain in rows:
-                writer.writerow([topic,status,matches,domain,"Required"])
-            st.download_button("Download syllabus mapping CSV",out.getvalue().encode("utf-8"),"k11_syllabus_alignment_draft.csv","text/csv",type="primary")
-            st.metric("Syllabus topics detected",len(chosen))
-            st.metric("Topics with potential matches",sum(1 for r in rows if r[1]=="Potential match"))
+                    st.warning(status)
+
+    study_focus = [row for row in visible if row[2] != "Potential match"]
+    st.subheader("Suggested study priorities")
+    if study_focus:
+        st.write("Start with these topics because the current question bank has no direct keyword match:")
+        for row in study_focus:
+            st.markdown(f"- **{row[1]}** — {row[0]}")
     else:
-        st.subheader("What the mapper will produce")
-        st.markdown("""
-        1. Extract module headings and learning outcomes from the uploaded syllabus.
-        2. Identify potentially related concepts in the current practice bank.
-        3. Flag unmapped syllabus topics for new question development.
-        4. Export a CSV for faculty review.
-        5. Use the approved map to prioritise study and mock-exam coverage.
-        """)
-        st.info("Upload the actual K11 syllabus to complete the alignment accurately. Do not use the generic question bank as an official exam blueprint.")
+        st.success("No unmapped topics in this section based on the current keyword check. This does not replace faculty validation.")
+
+    csv_out = io.StringIO()
+    writer = csv.writer(csv_out)
+    writer.writerow(["APT section", "Syllabus topic", "Draft mapping status", "Potential question-bank matches", "Suggested domain", "Validation"])
+    for row in rows:
+        writer.writerow([*row, "Faculty review required"])
+    st.download_button("Download full APT coverage map (CSV)", csv_out.getvalue().encode("utf-8"), "k11_apt_syllabus_coverage.csv", "text/csv")
+
+    st.subheader("Build a simple revision plan")
+    days = st.selectbox("Study plan duration", [7, 14, 21, 28], index=1, format_func=lambda value: f"{value} days")
+    minutes = st.select_slider("Daily study time", options=[20, 30, 45, 60, 90], value=45, format_func=lambda value: f"{value} minutes")
+    priority_topics = [row[1] for row in rows if row[2] != "Potential match"] or [row[1] for row in rows]
+    plan_topics = priority_topics + [row[1] for row in rows if row[2] == "Potential match"]
+    plan_topics = list(dict.fromkeys(plan_topics))
+    chunk_size = max(1, (len(plan_topics) + days - 1) // days)
+    plan_rows = []
+    for day in range(1, days + 1):
+        start_idx = (day - 1) * chunk_size
+        assigned = plan_topics[start_idx:start_idx + chunk_size]
+        if assigned:
+            plan_rows.append((day, assigned, minutes))
+    for day, assigned, daily_minutes in plan_rows:
+        with st.expander(f"Day {day} · {daily_minutes} minutes · {len(assigned)} topic(s)"):
+            for topic in assigned:
+                st.markdown(f"- {topic}")
+            st.caption("Review the corresponding study-guide chapter, practise relevant questions, and note any doubt for faculty discussion.")
+    st.caption("This is a draft revision schedule generated from syllabus headings and question-bank keyword matches. It is not an official K11 timetable or exam blueprint.")
 
 elif page=="APT Syllabus":
     st.title("🎓 K11 Advanced Personal Trainer (APT) — Official Syllabus")
