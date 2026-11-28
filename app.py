@@ -1,4 +1,4 @@
-import os, random, re, csv, io
+import random, re, csv, io
 from pathlib import Path
 import streamlit as st
 from question_bank import QUESTIONS, SCENARIOS, GLOSSARY
@@ -6,53 +6,10 @@ st.set_page_config(page_title="K11 Smart Academy",page_icon="💪",layout="wide"
 st.markdown("""<style>.main .block-container{max-width:1180px;padding-top:1.4rem}.hero{padding:1.3rem 1.5rem;border-radius:18px;background:linear-gradient(120deg,#102b3f,#176b67);color:white}.hero h1{color:white;margin:0}.hero p{color:#e5f4f2;margin:.35rem 0 0}div[data-testid="stMetric"]{border:1px solid rgba(128,128,128,.22);padding:12px;border-radius:12px}</style>""",unsafe_allow_html=True)
 for k,v in {"attempted":0,"correct":0,"history":[],"done":[]}.items():
     if k not in st.session_state: st.session_state[k]=v
-def get_gemini_key():
-    key = os.getenv("GEMINI_API_KEY", "")
-    if not key:
-        try:
-            key = st.secrets.get("GEMINI_API_KEY", "")
-        except Exception:
-            key = ""
-    return key
-
-api_key = get_gemini_key()
 st.sidebar.markdown("### Learning mode")
-mode = st.sidebar.radio(
-    "Choose experience",
-    ["Free Mode", "AI Mode"],
-    index=0,
-    help="Free Mode needs no API key. AI Mode uses Gemini when a key is configured."
-)
-if "gemini_verified" not in st.session_state:
-    st.session_state.gemini_verified = None
-if mode == "AI Mode" and api_key:
-    st.sidebar.info("Gemini API key detected")
-    if st.sidebar.button("Verify Gemini connection", use_container_width=True):
-        try:
-            from google import genai
-            check_client = genai.Client(api_key=api_key)
-            check_client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents="Reply with exactly: K11 GEMINI CONNECTION OK"
-            )
-            st.session_state.gemini_verified = True
-        except Exception as exc:
-            st.session_state.gemini_verified = False
-            st.session_state.gemini_error = type(exc).__name__
-    if st.session_state.gemini_verified is True:
-        st.sidebar.success("Gemini API verified")
-    elif st.session_state.gemini_verified is False:
-        st.sidebar.error("Gemini verification failed")
-        st.sidebar.caption("Check the key, model access, API status and usage limits.")
-        st.sidebar.caption("Error type: " + st.session_state.get("gemini_error", "Unknown"))
-    else:
-        st.sidebar.warning("Key detected — not yet verified")
-elif mode == "AI Mode":
-    st.sidebar.warning("Gemini key not configured")
-    st.sidebar.caption("Add GEMINI_API_KEY under Streamlit App Settings → Secrets.")
-else:
-    st.sidebar.info("Free Mode — no API key needed")
-pages=["Dashboard","Syllabus Mapper","Study Guide","AI Tutor","Question Bank","Mock Examination","Client Role-play","Demo & Experiments","Glossary","My Progress"]
+st.sidebar.info("Offline learning mode · no API key · no external AI calls")
+
+pages=["Dashboard","Syllabus Mapper","Study Guide","Offline Concept Tutor","Question Bank","Mock Examination","Client Role-play","Demo & Experiments","Glossary","My Progress"]
 page=st.sidebar.radio("K11 Smart Academy",pages)
 ASSETS = Path(__file__).parent / "assets"
 def show_asset(filename, caption=None, width=None):
@@ -61,16 +18,6 @@ def show_asset(filename, caption=None, width=None):
         st.image(str(asset), caption=caption, use_container_width=True)
 domains=sorted(set(q["domain"] for q in QUESTIONS))
 levels=["Beginner","Intermediate","Advanced"]
-def ai(prompt):
-    if mode != "AI Mode":
-        return None
-    key = get_gemini_key()
-    if not key:
-        return None
-    try:
-        from google import genai
-        return genai.Client(api_key=key).models.generate_content(model="gemini-2.5-flash",contents="You are a careful fitness-science study tutor. Explain with examples. Never diagnose or prescribe clinical treatment. Encourage faculty validation and qualified referral where needed.\n"+prompt).text
-    except Exception as e:return f"AI unavailable: {type(e).__name__}"
 def record(q,ans):
     st.session_state.attempted+=1
     ok=ans==q["answer"]
@@ -85,7 +32,7 @@ if page=="Dashboard":
     module_cards = [
         ("Study Guide","module_study_guide.png","Topic notes, diagrams and worked examples"),
         ("Practice Questions","module_practice_questions.png","510 MCQs with explanations"),
-        ("AI Tutor","module_ai_tutor.png","Gemini-powered learning support"),
+        ("Offline Concept Tutor","module_ai_tutor.png","Searchable explanations and question-bank support"),
         ("Mock Examination","module_mock_exam.png","Exam-style practice and review"),
         ("Client Role-play","module_client_roleplay.png","Trainer–client communication practice"),
         ("Demo & Experiments","module_demos.png","Interactive fitness-science activities"),
@@ -99,7 +46,7 @@ if page=="Dashboard":
             show_asset(asset)
             st.markdown(f"**{title}**")
             st.caption(desc)
-    st.info("510 practice items, 8 client scenarios, mock exams, answer explanations, bespoke module artwork and interactive experiments. Free Mode works without an API key.")
+    st.info("510 practice items, 8 client scenarios, mock exams, answer explanations, bespoke chapter and concept artwork, and interactive experiments. Runs fully offline with no API key.")
 
 elif page=="Syllabus Mapper":
     st.title("🗂️ K11 Syllabus Alignment & Study Planner")
@@ -215,7 +162,7 @@ elif page=="Study Guide":
     for idx, ch in enumerate(chapters):
         with st.container(border=True):
             st.subheader(f"Chapter {idx+1} · {ch['name']}")
-            st.image(str(ASSETS / ch["image"]), use_container_width=True)
+            show_asset(ch["image"], f"{ch['name']} chapter illustration")
             st.write(ch["intro"])
             concept_visuals = {
                 "Acute response":"concept_cardio_oxygen.jpg", "Chronic adaptation":"concept_training_adaptation.jpg",
@@ -274,23 +221,23 @@ elif page=="Study Guide":
             st.success(definition)
     st.warning("Use official K11 course materials and faculty notes as the authority for examinable terminology. This independent learning prototype is not official K11 software.")
 
-elif page=="AI Tutor":
-    st.title("🤖 AI Fitness Science Tutor")
-    show_asset("module_ai_tutor.png", "Bespoke AI Tutor module artwork")
-    if mode == "Free Mode":
-        st.info("Free Mode is active. Switch to AI Mode in the sidebar to use Gemini. All other learning features remain available without an API key.")
-    elif not api_key:
-        st.warning("AI Mode is selected, but no Gemini API key is configured. Add GEMINI_API_KEY in Streamlit App Settings → Secrets, then save and wait for the app to restart.")
-    elif st.session_state.gemini_verified is not True:
-        st.info("A key is present, but the live Gemini connection has not yet been verified. Use 'Verify Gemini connection' in the sidebar before relying on AI responses.")
-    topic=st.selectbox("Topic",domains);level=st.selectbox("Level",levels)
-    prompt=st.text_area("Ask a question",placeholder="Explain eccentric muscle action using a squat.")
-    if st.button("Explain",type="primary",disabled=not prompt.strip()):
-        result=ai(f"Topic: {topic}. Level: {level}. Question: {prompt}. Provide definition, analogy, gym example, misconception and 3 self-test questions.")
-        if result:st.write(result)
-        else:
-            st.info("Gemini responses are unavailable in Free Mode or until GEMINI_API_KEY is configured. Here are related offline study-bank explanations.")
-            for q in [x for x in QUESTIONS if x["domain"]==topic][:4]:st.markdown(f"**{q['term']}** — {q['explanation']}")
+elif page=="Offline Concept Tutor":
+    st.title("📚 Offline Fitness Science Concept Tutor")
+    show_asset("module_ai_tutor.png", "Concept tutor module artwork")
+    st.caption("A local study assistant built from the included question bank and glossary. It does not send prompts or personal data to an external service.")
+    topic=st.selectbox("Topic",domains)
+    search_term=st.text_input("Search a concept or ask a short study question",placeholder="e.g. eccentric muscle action")
+    matches=[q for q in QUESTIONS if q["domain"]==topic and (not search_term.strip() or search_term.lower() in q["term"].lower() or search_term.lower() in q["question"].lower() or search_term.lower() in q["explanation"].lower())]
+    if matches:
+        st.write(f"Found {len(matches)} matching study-bank item(s).")
+        for item in matches[:12]:
+            with st.expander(item["term"]):
+                st.markdown(f"**Question**  {item['question']}")
+                st.markdown(f"**Explanation**  {item['explanation']}")
+    else:
+        st.info("No exact match found. Try a shorter keyword or browse the Study Guide and Glossary.")
+    st.warning("This tutor retrieves existing learning content; it does not generate new answers or replace faculty instruction.")
+
 elif page=="Question Bank":
     st.title("🧠 510 Topic-wise Practice Questions")
     show_asset("module_practice_questions.png", "Bespoke practice-question module artwork")
@@ -358,9 +305,7 @@ elif page=="Client Role-play":
         st.subheader("Self-assessment rubric")
         for item in s["rubric"]:st.checkbox(item,key="rub_"+s["title"]+item)
         st.markdown("**Suggested reasoning**");st.write(s["model"])
-        feedback=ai(f"Give constructive feedback on this fitness student roleplay. Scenario: {s['brief']} Criteria: {s['rubric']}. Student response: {st.session_state.roleplay}")
-        if feedback:st.markdown("**AI feedback**");st.write(feedback)
-        else:st.caption("AI feedback requires optional Gemini API key. Use the rubric for self-review.")
+        st.info("Offline review: compare your response against each rubric item. Improve it by adding a clear explanation, checking understanding, respecting scope of practice and stating the safest next step.")
 elif page=="Demo & Experiments":
     st.title("🧪 Interactive Demos & Fitness Science Experiments")
     st.write("Explore simplified learning models. These are educational demonstrations, not clinical assessments or personalised exercise prescriptions.")

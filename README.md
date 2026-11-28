@@ -1,67 +1,89 @@
-# K11 Smart Academy — Visual Student Prototype
+# K11 Smart Academy — Offline Visual Learning Prototype
 
-A standalone, independent learning companion prototype for fitness-science students.
+An independent Streamlit learning companion for introductory fitness-science study. This release is designed to run **without an API key, external AI service, learner account or paid integration**.
 
-## Included
-- 510 topic-wise practice questions generated from 51 introductory concepts.
-- Syllabus Mapper for PDF, DOCX and TXT course outlines; mapping is a draft suggestion and requires faculty validation.
-- Study guide, AI tutor (optional Gemini API key), mock examinations, trainer-client role-play, glossary and progress tracking.
-- Four bespoke visual assets integrated into the Streamlit experience and included in `assets/`.
+> **Academic status:** This is not official K11 software and is not affiliated with or endorsed by K11 School of Fitness Sciences. No authorised K11 syllabus has been supplied. The curriculum and question bank are therefore not verified against K11's current course structure or examination blueprint. Faculty validation is required before formal student use.
+
+## What is included
+
+- Five visual study chapters: Exercise Science; Anatomy & Biomechanics; Training & Coaching; Nutrition; Professional Practice.
+- Concept-specific artwork embedded alongside 25 core concepts.
+- Offline Concept Tutor that searches the included local question bank and explanations.
+- 510 topic-wise practice questions, answer explanations and difficulty filters.
+- Mock examination, trainer–client role-play, glossary and session progress tracker.
+- Interactive educational demonstrations: muscle activation, movement observation, energy systems, BMI, estimated 1RM and estimated heart-rate zones.
+- Syllabus Mapper for PDF, DOCX and TXT outlines. Its keyword matches are suggestions and require faculty review.
+- Full teaching guide in [`CURRICULUM_GUIDE.md`](CURRICULUM_GUIDE.md).
+
+## API-key-free design
+
+- No Gemini integration or Google GenAI SDK.
+- No API key is read from environment variables or Streamlit Secrets.
+- No AI-mode toggle or external model request.
+- Tutor content is retrieved from local question-bank and glossary data.
+- No API key is needed in Streamlit Community Cloud Secrets.
+
+If an old `GEMINI_API_KEY` secret remains in your Streamlit app settings, it is no longer used by this code. You may remove it from **App settings → Secrets**. Never publish or commit a real credential. If a key was exposed publicly, revoke it in the provider console.
 
 ## Run locally
+
 ```bash
+python -m venv .venv
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Optional AI: set `GEMINI_API_KEY` in your environment or Streamlit secrets. The app remains usable in demo mode without it.
-
-## Visual assets
-- `assets/k11_smart_academy_hero.png` — dashboard hero.
-- `assets/study_guide_desk.png` — study guide visual.
-- `assets/squat_biomechanics_infographic.png` — squat biomechanics learning visual.
-- `assets/dashboard_visual_concept.png` — trainer-client practice visual.
-
-## Important notes
-This is an independent educational prototype and is not affiliated with or endorsed by K11 School of Fitness Sciences. No official K11 syllabus has been supplied, so the question bank and study content are not verified against K11's current curriculum or exam blueprint. Questions, explanations, mappings and visual teaching aids should be reviewed by qualified faculty before formal use. Not medical advice. Progress is session-only.
+Open the local URL printed by Streamlit (normally `http://localhost:8501`).
 
 ## Deploy on Streamlit Community Cloud
-1. Push the contents of this folder to a GitHub repository (the `app.py` file must be at the repository root).
-2. Sign in at https://share.streamlit.io/ using the GitHub account that can access the repository.
-3. Select **Create app**, choose the repository, branch `main`, and file path `app.py`.
-4. Select **Deploy**. The app runs without an AI key; for Gemini tutoring, add `GEMINI_API_KEY` under **App settings → Secrets**.
 
-This project is a Streamlit application and should be hosted on Streamlit Community Cloud or another service that supports persistent Streamlit processes and WebSockets. Vercel's standard serverless deployment is not a suitable host for the Streamlit server process.
+1. Push the project files and the complete `assets/` directory to a GitHub repository.
+2. In Streamlit Community Cloud, create an app from that repository.
+3. Select branch `main` and main file path `app.py`.
+4. Deploy. No Secrets configuration is required for this offline release.
 
+## Project structure
 
-## Dual-mode operation
-
-- **Free Mode** is the default and requires no API key. Static study content, question bank, mock exams, glossary, syllabus mapper and progress tools remain available.
-- **AI Mode** uses Google Gemini for generated tutoring and role-play feedback when `GEMINI_API_KEY` is configured.
-- Create a key in your own Google AI Studio account: https://aistudio.google.com/apikey
-- In Streamlit Community Cloud, open **App → Settings → Secrets** and add:
-
-```toml
-GEMINI_API_KEY = "your_private_key"
+```text
+.
+├── app.py
+├── question_bank.py
+├── requirements.txt
+├── CURRICULUM_GUIDE.md
+├── README.md
+└── assets/
+    ├── chapter_*.png
+    ├── concept_*.jpg
+    ├── module_*.png
+    └── demo_*.png / experiment_*.png
 ```
 
-Never commit a real API key to GitHub. The repository includes only `.streamlit/secrets.toml.example` as a template.
+## Curriculum outline
 
+| Module | Focus |
+|---|---|
+| 1 | Exercise Science |
+| 2 | Anatomy & Biomechanics |
+| 3 | Training & Coaching |
+| 4 | Nutrition |
+| 5 | Professional Practice |
 
-## Bespoke visual edition
+See `CURRICULUM_GUIDE.md` for programme-level outcomes, detailed lesson sequences, practical activities, formative checks, a suggested five-week schedule, assessment guidance and faculty validation checklist.
 
-The `assets/` directory includes original K11 Smart Academy artwork for the dashboard, each learning module, and each interactive demonstration/experiment. The Streamlit app displays module-specific artwork and includes a new **Demo & Experiments** area with educational calculators and visual learning activities (muscle activation, movement observation, energy systems, BMI, estimated 1RM, and estimated heart-rate zones).
+## Safety and limitations
 
-All calculations are simplified educational demonstrations. They are not clinical assessments or personalised training prescriptions.
+- Practice questions are educational aids, not official K11 examination questions.
+- Curriculum alignment is unverified until mapped against an authorised syllabus by faculty.
+- Illustrations are visual teaching aids, not clinical/anatomical reference diagrams.
+- Fitness calculations and scenarios are simplified learning demonstrations, not medical advice, diagnosis, clinical nutrition advice or personalised exercise prescriptions.
+- Progress is session-only and resets when the Streamlit session ends.
 
+## Quality checks
 
-## Pending configuration and live verification
+```bash
+python -m py_compile app.py question_bank.py
+```
 
-1. Open the app in Streamlit Community Cloud.
-2. Open the app menu → Settings → Secrets.
-3. Add `GEMINI_API_KEY = "your_private_key"` and save.
-4. Wait for Streamlit to restart the app.
-5. Select AI Mode and click **Verify Gemini connection** in the sidebar.
-6. Open AI Tutor and ask a test question.
-
-The sidebar distinguishes a detected key from a verified live API response. Do not commit real credentials to GitHub. If the key was previously placed in a local environment variable, it may be detected even before Streamlit Secrets is configured; use Streamlit Secrets for the hosted deployment.
+Run the app locally and verify the dashboard, all five study chapters, concept images, Offline Concept Tutor, question bank, mock examination, role-play, demos, glossary and progress page before classroom use.
