@@ -3,7 +3,46 @@ from pathlib import Path
 import streamlit as st
 from question_bank import QUESTIONS, SCENARIOS, GLOSSARY
 st.set_page_config(page_title="K11 Smart Academy",page_icon="💪",layout="wide")
-st.markdown("""<style>.main .block-container{max-width:1180px;padding-top:1.4rem}.hero{padding:1.3rem 1.5rem;border-radius:18px;background:linear-gradient(120deg,#102b3f,#176b67);color:white}.hero h1{color:white;margin:0}.hero p{color:#e5f4f2;margin:.35rem 0 0}div[data-testid="stMetric"]{border:1px solid rgba(128,128,128,.22);padding:12px;border-radius:12px}</style>""",unsafe_allow_html=True)
+st.markdown("""<style>
+:root {
+  --ops-bg: #071923;
+  --ops-panel: #0d2633;
+  --ops-panel-2: #123544;
+  --ops-teal: #20b7a5;
+  --ops-teal-soft: #8de2d5;
+  --ops-text: #edf7f7;
+  --ops-muted: #a8c1c8;
+  --ops-border: rgba(141,226,213,.18);
+}
+.stApp { background: radial-gradient(circle at 82% 0%, rgba(32,183,165,.10), transparent 28%), var(--ops-bg); color:var(--ops-text); }
+.main .block-container { max-width: 1440px; padding: 1.6rem 2.2rem 3rem; }
+[data-testid="stHeader"] { background: rgba(7,25,35,.82); }
+[data-testid="stSidebar"] { background: linear-gradient(180deg,#0b202c 0%,#071923 100%); border-right:1px solid var(--ops-border); }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] label { color:var(--ops-muted); }
+[data-testid="stSidebar"] [role="radiogroup"] label { padding:.48rem .65rem; border-radius:10px; }
+[data-testid="stSidebar"] [role="radiogroup"] label:hover { background:rgba(32,183,165,.12); }
+h1,h2,h3 { letter-spacing:-.025em; color:var(--ops-text); }
+h1 { font-weight:750; }
+p,li, label { color:var(--ops-text); }
+small,[data-testid="stCaptionContainer"] { color:var(--ops-muted)!important; }
+.hero { padding:1.65rem 1.8rem; border:1px solid rgba(141,226,213,.25); border-radius:20px; background:linear-gradient(115deg,#102b3f 0%,#176b67 100%); color:#fff; box-shadow:0 16px 40px rgba(0,0,0,.22); margin:.5rem 0 1.2rem; }
+.hero h1 { color:#fff; margin:0; font-size:2.15rem; }
+.hero p { color:#e5f4f2; margin:.45rem 0 0; }
+div[data-testid="stMetric"], div[data-testid="stVerticalBlockBorderWrapper"] { background:linear-gradient(145deg,rgba(18,53,68,.82),rgba(13,38,51,.82)); border:1px solid var(--ops-border); border-radius:15px; padding:12px; }
+div[data-testid="stMetric"] label,div[data-testid="stMetric"] [data-testid="stMetricValue"] { color:var(--ops-text); }
+.stButton>button,button[kind="primary"] { border-radius:10px; border:1px solid rgba(32,183,165,.5); font-weight:650; transition:all .18s ease; }
+.stButton>button[kind="primary"] { background:linear-gradient(110deg,#147c78,#20b7a5); color:#041b20; }
+.stButton>button:hover { border-color:#8de2d5; transform:translateY(-1px); box-shadow:0 6px 18px rgba(32,183,165,.16); }
+[data-baseweb="select"]>div,[data-baseweb="input"]>div,textarea { border-radius:10px!important; }
+[data-testid="stExpander"] { border:1px solid var(--ops-border); border-radius:13px; background:rgba(13,38,51,.48); }
+[data-testid="stAlert"] { border-radius:12px; }
+hr { border-color:var(--ops-border); }
+img { border-radius:12px; }
+[data-testid="stImage"] img { object-fit:cover; }
+a { color:var(--ops-teal-soft)!important; }
+@media (max-width: 760px) { .main .block-container { padding:1rem .8rem 2rem; } .hero h1 {font-size:1.65rem;} }
+</style>""",unsafe_allow_html=True)
 for k,v in {"attempted":0,"correct":0,"history":[],"done":[]}.items():
     if k not in st.session_state: st.session_state[k]=v
 st.sidebar.markdown("### Learning mode")
