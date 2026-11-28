@@ -9,7 +9,7 @@ Syllabus headings and course facts are source-attributed. Study explanations, im
 - Practical: December 2025 prospectus lists 25 × 2.5 hours (62.5 hours); current K11 APT webpage lists 28 × 2.5 hours (70 hours).
 - Total face-to-face hours differ: 194.5 in the prospectus versus 202 on the current course page. Confirm the applicable batch timetable directly with K11.
 
-See [official APT syllabus](OFFICIAL_K11_APT_SYLLABUS.md) and [APT curriculum mapping](APT_CURRICULUM_MAPPING.md). Earlier CPT documents are retained for audit history and marked superseded.
+See the existing [Curriculum & Teaching Guide](CURRICULUM_GUIDE.md), [official APT syllabus reference](OFFICIAL_K11_APT_SYLLABUS.md) and [APT curriculum mapping](APT_CURRICULUM_MAPPING.md). Earlier CPT documents are retained for audit history and marked superseded.
 
 ## App features
 - APT Syllabus page with all eight official sections and corresponding existing chapter/concept artwork.
