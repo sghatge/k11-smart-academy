@@ -158,10 +158,10 @@ elif page=="APT Syllabus":
         ("I. Introductory Sessions","15 sessions","chapter_exercise_science.png",["Rules & Regulations","Introduction to Fitness","Body Composition","Resistance Profile","Exercise Selection Criteria","Workload & Intensity","Stretching"]),
         ("II. Pure Sciences","8 sessions","chapter_anatomy_biomechanics.png",["Musculoskeletal Anatomy","Exercise Physiology","Kinesiology","Unit Test 1"]),
         ("III. Body Part Lectures & Demonstrations","11 sessions","chapter_training_coaching.png",["Back & Demo Workout — Latissimus Dorsi, Trapezius, Erector Spinae","Legs & Demo Workout — Quadriceps, Gluteal group, Hamstrings & Calves","Chest Shoulder & Demo Workout — Pectoralis major, Deltoid group, Rotator Cuff group","Abdominal Group & Demo Workout — Rectus Abdominis, Internal & External Oblique, Transversus Abdominis, Multifidus & Quadratus Lumborum","Arms Group & Demo Workout — Biceps Brachii, Triceps Brachii, Brachialis, Brachioradialis, Wrist Extensors & Flexors","Unit Test 2"]),
-        ("IV. Cardio","2 sessions","concept_cardio_oxygen.png",["Cardio Regulations"]),
+        ("IV. Cardio","2 sessions","concept_cardio_oxygen.jpg",["Cardio Regulations"]),
         ("V. Fitness Testing & Scheduling","4 sessions","chapter_training_coaching.png",["Fitness Testing","Scheduling","Unit Test 3","Understanding Assessment Criteria 1"]),
         ("VI. Ancillary Sessions","3 sessions","chapter_nutrition.png",["Basic Nutrition","Supplementation","Understanding Special Populations & Professional Boundaries"]),
-        ("VII. Emergency Life-Saving Techniques","1 session","concept_professional_safety.png",["Trauma Response Session"]),
+        ("VII. Emergency Life-Saving Techniques","1 session","concept_professional_safety.jpg",["Trauma Response Session"]),
         ("VIII. Career-Building Session","1 session","chapter_professional_practice.png",["Principal’s Address on Professional Ethics and Personality Development"])
     ]
     for name,count,img,topics in sections:
