@@ -13,10 +13,10 @@
 | I. Introductory Sessions | Exercise Science — `chapter_exercise_science.png` | Partial. Explicitly cover rules, body composition, resistance profile, exercise selection, workload/intensity and stretching. |
 | II. Pure Sciences | Anatomy & Biomechanics — `chapter_anatomy_biomechanics.png` | Partial. Expand musculoskeletal anatomy, exercise physiology and kinesiology; group Unit Test 1 practice. |
 | III. Body Part Lectures & Demonstrations | Training & Coaching — `chapter_training_coaching.png`, `demo_muscle_activation.png` | Partial. Create five body-part study units and named-muscle checklists; supervised practical teaching remains necessary. |
-| IV. Cardio | Exercise Science — `concept_cardio_oxygen.png` | Partial. Add Cardio Regulations; source gives heading, not detailed regulations. |
+| IV. Cardio | Exercise Science — `concept_cardio_oxygen.jpg` | Partial. Add Cardio Regulations; source gives heading, not detailed regulations. |
 | V. Fitness Testing & Scheduling | Training & Coaching / experiment visuals | Gap. Add fitness testing, scheduling, assessment criteria and Unit Test 3 grouping. |
 | VI. Ancillary Sessions | Nutrition — `chapter_nutrition.png` | Partial. Expand basic nutrition, supplementation and special populations/professional boundaries; faculty review scope. |
-| VII. Emergency Life-Saving Techniques | Professional Practice — `concept_professional_safety.png` | Gap. Placeholder and source link only; never substitute for certified First Aid/CPR/AED training. |
+| VII. Emergency Life-Saving Techniques | Professional Practice — `concept_professional_safety.jpg` | Gap. Placeholder and source link only; never substitute for certified First Aid/CPR/AED training. |
 | VIII. Career-Building Session | Professional Practice — `chapter_professional_practice.png` | Partial. Add ethics and personality-development reflection. |
 
 ## Body-part coverage checklist
@@ -57,9 +57,9 @@ Existing assets reused in the APT Syllabus page:
 - Introductory fitness → `chapter_exercise_science.png`
 - Anatomy / kinesiology → `chapter_anatomy_biomechanics.png`
 - Body-part demonstrations → `chapter_training_coaching.png`
-- Cardio → `concept_cardio_oxygen.png`
+- Cardio → `concept_cardio_oxygen.jpg`
 - Nutrition / supplementation → `chapter_nutrition.png`
-- Trauma response / safety → `concept_professional_safety.png`
+- Trauma response / safety → `concept_professional_safety.jpg`
 - Ethics / career-building → `chapter_professional_practice.png`
 
 Images are educational aids, not clinical reference diagrams or evidence of practical competency.
